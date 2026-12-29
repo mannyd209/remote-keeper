@@ -24,13 +24,13 @@ MAC = (2880, 1800)
 
 # (output, canvas, pill, [line1, line2], subline, scene, raw)
 SHOTS = [
-    ("01-reconnect", PHONE, "Remote Keeper for Claude Code", ["Remote Control off?", "One tap. Back on."],
-     "Reconnect your Claude Code sessions from your phone", "phone", "phone-sessions.png"),
-    ("02-alerts", PHONE, "Restart alerts", ["Claude restarted?", "You'll know."],
+    ("01-reconnect", PHONE, "Remote Keeper", ["Remote Control off?", "One tap. Back on."],
+     "Reconnect your coding sessions from your phone", "phone", "phone-sessions.png"),
+    ("02-alerts", PHONE, "Restart alerts", ["Sessions offline?", "You'll know."],
      "An alert, and a badge with how many sessions went offline", "alert", None),
     ("03-choose", PHONE, "Your sessions", ["Pick up to 10.", "We watch only those."],
      "Choose the sessions to keep connected on each computer", "phone", "phone-choose.png"),
-    ("04-computers", PHONE, "Every computer", ["All your Macs.", "One app."],
+    ("04-computers", PHONE, "Every computer", ["Mac or PC.", "One app."],
      "Switch computers with a tap, and see every session back online", "phone", "phone-connected.png"),
     ("05-home-screen", PHONE, "No App Store needed", ["Scan, then add to", "your Home Screen."],
      "A bouncing arrow shows exactly where to tap in your browser", "phone", "phone-install.png"),
@@ -39,7 +39,7 @@ SHOTS = [
     ("07-mac-setup", MAC, "One-time setup", ["Scan once.", "You're linked."],
      "Remote Keeper lives in your Mac's menu bar", "mac", "mac-setup.png"),
     ("08-mac-settings", MAC, "Guided setup", ["A setting off?", "One click fixes it."],
-     "Buttons open the exact spot in System Settings or Claude", "mac", "mac-settings.png"),
+     "Buttons open the exact spot in your computer's settings", "mac", "mac-settings.png"),
 ]
 
 STYLE = """
@@ -95,7 +95,7 @@ def scene_html(scene, raw, w, h, s):
     <img src="file://{ICON}" style="width:{q(120)};height:{q(120)};border-radius:{q(28)};flex:none">
     <div style="flex:1">
       <div style="display:flex;justify-content:space-between;font-size:{q(52)};opacity:.75"><b style="font-weight:600">KEEPER</b><span>now</span></div>
-      <div style="font-size:{q(60)};font-weight:700;margin-top:{q(8)}">Claude restarted on Studio MacBook Pro</div>
+      <div style="font-size:{q(60)};font-weight:700;margin-top:{q(8)}">Desktop app restarted on Studio MacBook Pro</div>
       <div style="font-size:{q(58)};margin-top:{q(6)};opacity:.92">Remote Control is off for 2 of your sessions. Tap to reconnect.</div>
     </div>
   </div>
@@ -127,7 +127,7 @@ def scene_html(scene, raw, w, h, s):
   {arrow}
   {box("The relay", "Only passes along scrambled data", "🔒")}
   {arrow}
-  {box("Your Mac", "Opens it, and types one fixed message", "💻")}
+  {box("Your computer", "Opens it, and types one fixed message", "💻")}
   <div style="margin-top:{q(90)};display:flex;flex-wrap:wrap;gap:{q(18)};justify-content:center;width:{q(1000)}">{chips}</div>
 </div>"""
     if scene == "mac":
