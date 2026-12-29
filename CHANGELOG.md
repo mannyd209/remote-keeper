@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.16
+
+- Fixes plan usage and reset times with Claude 19.39 and later: Claude's menu-bar menu now opens in a window that starts above the top of the screen, and Remote Keeper looked for the menu at a point that ended up off-screen, so reset times and limits only the menu shows stopped updating on your phone. It now looks for the menu further down as well.
+- Clearer, neutral wording in alerts and setup: they say "desktop app".
+
 ## 0.3.15
 
 - Fixes reconnecting right after Claude restarts or updates (including Install Now from your phone): every session could fail with "Claude's message box didn't get focus". Claude only describes what's in its window to other apps after it's asked, and it starts over each time it's asked. Remote Keeper asked on every check, several times a second, so a freshly started Claude never finished and no message box was found for as long as Remote Keeper kept looking. It now asks once per Claude start (and again only if nothing shows up for a while), and gives a freshly started Claude up to 45 seconds on the first look. Measured: the message box shows up about 2 to 4 seconds after asking once; with the old repeated asking it never did.

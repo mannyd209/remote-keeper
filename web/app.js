@@ -380,12 +380,12 @@ function render() {
     html += `<p class="subline">Loading your sessions…</p>`;
   } else {
     html += `<p class="subline">${
-      snap.claude.running ? `Claude started ${ago(snap.claude.since)}` : "The Claude app isn't running. Reconnecting a session opens it."
+      snap.claude.running ? `Desktop app started ${ago(snap.claude.since)}` : "The desktop app isn't running. Reconnecting a session opens it."
     }</p>`;
     const notices = [];
     const settings = [];
     if (!snap.ax) settings.push("<b>Allow typing</b> (Accessibility) is off for Remote Keeper on this computer.");
-    if (snap.claudeSetting === false) settings.push("Claude's <b>Connect new sessions to Remote Control</b> setting is off.");
+    if (snap.claudeSetting === false) settings.push("The desktop app's <b>Connect new sessions to Remote Control</b> setting is off.");
     if (settings.length) {
       notices.push(`${settings.join(" ")} <button class="notice-button" id="show-settings">Show on ${esc(displayName(computer()))}</button>`);
     }
@@ -404,7 +404,7 @@ function render() {
       else if (!mine.some((s) => s.waking || l.pending.has(s.id))) html += `<div class="all-good">All your sessions are connected.</div>`;
       html += `<div class="list-head"><h2>Your sessions <span>${mine.length > WEB_MAX ? `${mine.length}` : `${mine.length} of ${WEB_MAX}`}</span></h2><button class="text-button" id="choose">Edit</button></div>`;
       html += `<ul class="list">${mine.map((s) => row(s, l)).join("")}</ul>`;
-      html += `<p class="hint">Green means Remote Control is on. Reconnecting runs Claude's own /remote-control command on your computer, which uses none of your Claude usage.</p>`;
+      html += `<p class="hint">Green means Remote Control is on. Reconnecting runs the app's own /remote-control command on your computer, which uses none of your plan's usage.</p>`;
     }
   }
 
@@ -412,7 +412,7 @@ function render() {
     <div class="setting"><span>Add another computer<small>Scan the QR code in Remote Keeper on that computer</small></span><button class="text-button" id="add-computer">Add</button></div>
     <div class="setting"><span>Forget ${esc(displayName(computer()))}</span><button class="link-danger" id="forget">Forget</button></div></div></div>
     ${aboutSection(snap)}
-    <p class="foot">Remote Keeper by MannyD Labs · not affiliated with Anthropic<br>The relay only passes along encrypted messages.</p>`;
+    <p class="foot">Remote Keeper by MannyD Labs, an independent app<br>The relay only passes along encrypted messages.</p>`;
   app.innerHTML = html;
 }
 
@@ -540,7 +540,7 @@ function alertsSetting() {
     }</small></span></div>`;
   }
   const on = localStorage.getItem(ALERTS) === "1" && Notification.permission === "granted";
-  return `<div class="setting"><span>Restart alerts<small>When Claude restarts on any of your computers and your sessions go offline</small></span>
+  return `<div class="setting"><span>Restart alerts<small>When the desktop app restarts on any of your computers and your sessions go offline</small></span>
     <button class="switch" role="switch" id="alerts" aria-checked="${on}" aria-label="Restart alerts"></button></div>`;
 }
 
@@ -548,14 +548,14 @@ function renderWelcome() {
   app.innerHTML = `<div class="welcome">
     <img src="/icons/icon-192.png" alt="">
     <h1>Remote Keeper</h1>
-    <p>When the Claude desktop app restarts or updates, your Claude Code sessions lose Remote Control. Remote Keeper lets you reconnect them from your phone.</p>
+    <p>When your coding app restarts or updates, its sessions lose Remote Control. Remote Keeper lets you reconnect them from your phone.</p>
     <ol class="steps">
-      <li>Install Remote Keeper on your Mac and open it.</li>
+      <li>Install Remote Keeper on your computer and open it. It works with Claude Code sessions in the Claude desktop app.</li>
       <li>Scan the QR code it shows with your phone's camera.</li>
       <li>Add this page to your Home Screen, so it opens like an app and can alert you.</li>
     </ol>
     ${standalone ? '<button class="primary" id="add-computer">Scan a QR Code</button>' : ""}
-    <p class="foot">Remote Keeper by MannyD Labs · not affiliated with Anthropic</p>
+    <p class="foot">Remote Keeper by MannyD Labs, an independent app, not affiliated with Anthropic</p>
   </div>`;
 }
 
@@ -738,7 +738,7 @@ async function toggleAlerts(on) {
       for (const l of state.links.values()) l.socket?.send(JSON.stringify({ push: "subscribe", sub: subscription.toJSON() }));
       localStorage.setItem(ALERTS, "1");
       updateBadge();
-      toast("You'll get an alert when Claude restarts and your sessions go offline.");
+      toast("You'll get an alert when the desktop app restarts and your sessions go offline.");
     } else {
       if (subscription) for (const l of state.links.values()) l.socket?.send(JSON.stringify({ push: "unsubscribe", endpoint: subscription.endpoint }));
       localStorage.removeItem(ALERTS);
@@ -778,7 +778,7 @@ function showInstall() {
   let arrow = "none";
 
   if (installPrompt) {
-    how.textContent = "It opens like an app and can alert you when Claude restarts.";
+    how.textContent = "It opens like an app and can alert you when your sessions go offline.";
     button.hidden = false;
   } else if (iPhone && safari && safariVersion >= 26) {
     how.innerHTML = "Tap <b>☰</b> in the address bar, then <b>Share</b> → <b>View More</b> → <b>Add to Home Screen</b>.";

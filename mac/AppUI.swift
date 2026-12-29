@@ -199,7 +199,7 @@ struct SetupView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Set up Remote Keeper").font(.system(size: 22, weight: .bold))
-                Text("Reconnect your Claude Code sessions' Remote Control from your phone.")
+                Text("Reconnect your coding sessions' Remote Control from your phone.")
                     .foregroundStyle(.secondary)
             }
 
@@ -219,7 +219,7 @@ struct SetupView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(phoneLinked ? "Your phone is linked." : "Waiting for your phone…")
                             .fontWeight(.medium)
-                        Text("Then add the page to your Home Screen, so it opens like an app and can alert you when Claude restarts.")
+                        Text("Then add the page to your Home Screen, so it opens like an app and can alert you when your sessions go offline.")
                             .font(.callout).foregroundStyle(.secondary)
                         Text("Already using Keeper on your phone? In Keeper, tap ＋ and scan this code to add this Mac.")
                             .font(.callout).foregroundStyle(.secondary)
@@ -237,7 +237,7 @@ struct SetupView: View {
 
             step(2, done: typingAllowed, title: "Allow typing") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("To reconnect a session, Remote Keeper opens it in the Claude app and types one fixed message. macOS asks you to allow that once.")
+                    Text("To reconnect a session, Remote Keeper opens it in its desktop app and types one fixed message. macOS asks you to allow that once.")
                         .font(.callout).foregroundStyle(.secondary)
                     if !typingAllowed {
                         Button("Open Accessibility Settings…") { requirements.first { $0.id == "typing" }?.open() }
@@ -247,7 +247,7 @@ struct SetupView: View {
                 }
             }
 
-            Text("In the Claude app, keep Settings → Claude Code → “Connect new sessions to Remote Control” on.")
+            Text("In that app's settings, keep “Connect new sessions to Remote Control” on.")
                 .font(.caption).foregroundStyle(.secondary)
 
             HStack {

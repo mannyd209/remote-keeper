@@ -499,11 +499,11 @@ enum WakeError: Error, CustomStringConvertible {
         case .noAccessibility: return "Remote Keeper needs permission to type. Open Remote Keeper on your computer and turn on Allow Typing."
         case .locked: return "your Mac is locked, so nothing was typed. Unlock it and try again."
         case .noSession: return "that session is gone (archived, or its folder moved)."
-        case .claudeNotRunning: return "the Claude app didn't open."
-        case .noMessageBox: return "Claude's message box didn't get focus, so nothing was typed."
-        case .noReply: return "Remote Control didn't come back on. Check the session in the Claude app."
+        case .claudeNotRunning: return "the desktop app didn't open."
+        case .noMessageBox: return "the desktop app's message box didn't get focus, so nothing was typed."
+        case .noReply: return "Remote Control didn't come back on. Check the session in the desktop app."
         case .busy: return "it's still working on a reply, so nothing was typed. Tap Reconnect again once it's done."
-        case .wrongSession: return "Claude didn't switch to that session, so nothing was typed. Tap Reconnect to try again."
+        case .wrongSession: return "the desktop app didn't switch to that session, so nothing was typed. Tap Reconnect to try again."
         case .draft: return "there's unsent text in that session's message box, so nothing was typed. Send or clear it, then tap Reconnect."
         case .userActive: return "someone is using the Mac right now, so nothing was typed. Tap Reconnect again in a moment."
         }
@@ -818,15 +818,17 @@ struct TrayUsage: Codable {
         guard let window = windows.first(where: { ($0[kCGWindowOwnerPID as String] as? Int) == Int(pid) && ($0[kCGWindowLayer as String] as? Int) == 101 }),
               let b = window[kCGWindowBounds as String] as? [String: Double],
               let x = b["X"], let y = b["Y"], let w = b["Width"], let h = b["Height"] else { return nil }
-        var hit: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(x + w / 2), Float(y + min(12, h / 2)), &hit) == .success,
-              var element = hit else { return nil }
-        for _ in 0..<6 where axString(element, kAXRoleAttribute) != "AXMenu" {
-            var parent: CFTypeRef?
-            guard AXUIElementCopyAttributeValue(element, kAXParentAttribute as CFString, &parent) == .success, let parent else { return nil }
-            element = parent as! AXUIElement
+        // The menu's window can start above the top of the screen (Claude 19.39 opens it 40 points
+        // up), where nothing can be hit: try points down the menu until one is in it.
+        let system = AXUIElementCreateSystemWide()
+        var menu: AXUIElement?
+        for point in stride(from: y + min(12, h / 2), to: y + h, by: 24) {
+            var hit: AXUIElement?
+            guard AXUIElementCopyElementAtPosition(system, Float(x + w / 2), Float(point), &hit) == .success, let hit else { continue }
+            menu = enclosingMenu(hit)
+            if menu != nil { break }
         }
-        guard axString(element, kAXRoleAttribute) == "AXMenu" else { return nil }
+        guard let element = menu else { return nil }
         var rows: [Row] = []
         for item in axChildren(element) ?? [] {
             let texts = (axChildren(item) ?? []).flatMap { axChildren($0) ?? [] }
@@ -836,6 +838,18 @@ struct TrayUsage: Codable {
             rows.append(row)
         }
         return rows.isEmpty ? nil : TrayUsage(at: Date().timeIntervalSince1970 * 1000, rows: rows)
+    }
+
+    /// The menu an element belongs to, or nil when it isn't in one.
+    private static func enclosingMenu(_ element: AXUIElement) -> AXUIElement? {
+        var element = element
+        for _ in 0..<8 {
+            if axString(element, kAXRoleAttribute) == "AXMenu" { return element }
+            var parent: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(element, kAXParentAttribute as CFString, &parent) == .success, let parent else { return nil }
+            element = parent as! AXUIElement
+        }
+        return nil
     }
 
     /// "6% · Resets 4h" (also "Resets 1h 20m", "Resets 45m", "Resets 6d").

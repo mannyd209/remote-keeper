@@ -55,7 +55,7 @@ self.addEventListener("push", (event) => {
         alert = await openAlert(payload);
       } catch {}
       // Every push must show a notification, so an unreadable one still says something useful.
-      const title = alert?.title || "Claude restarted";
+      const title = alert?.title || "Desktop app restarted";
       const body = alert?.body || "Remote Control may be off for your sessions. Tap to reconnect.";
       await self.registration.showNotification(title, {
         body,

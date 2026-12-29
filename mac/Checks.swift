@@ -30,7 +30,7 @@ let requirements: [Requirement] = [
     Requirement(
         id: "typing",
         title: "Allow typing",
-        detail: "In Accessibility, turn on Remote Keeper. It types one fixed message into Claude to reconnect a session.",
+        detail: "In Accessibility, turn on Remote Keeper. It types one fixed message to reconnect a session.",
         button: "Open Accessibility Settings",
         isMet: { AXIsProcessTrusted() },
         open: {

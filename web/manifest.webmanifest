@@ -1,7 +1,7 @@
 {
   "name": "Remote Keeper",
   "short_name": "Keeper",
-  "description": "Reconnect your Claude Code sessions' Remote Control from your phone.",
+  "description": "Reconnect your coding sessions' Remote Control from your phone.",
   "display": "standalone",
   "background_color": "#f2f2f7",
   "theme_color": "#5b4cf0",

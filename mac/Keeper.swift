@@ -316,7 +316,7 @@ final class Keeper {
             let computer = Host.current().localizedName ?? "your Mac"
             if !force, let busy = liveSessions().first(where: { turnInProgress($0.id) }) {
                 self.relay.send(["t": "result", "ok": false,
-                                 "text": "Claude is still working in \u{201C}\(busy.title)\u{201D}. Try again when it's done."])
+                                 "text": "A session is still working: \u{201C}\(busy.title)\u{201D}. Try again when it's done."])
                 return
             }
             let update = claudeUpdateReady()
@@ -329,7 +329,7 @@ final class Keeper {
                 // Claude installs a downloaded update while it quits, which can take a little while.
                 guard poll(seconds: 90, every: 0.5, { claudeApp() == nil }) else {
                     self.relay.send(["t": "result", "ok": false,
-                                     "text": "Claude didn't quit on \(computer). It may be asking something on screen."])
+                                     "text": "The desktop app didn't quit on \(computer). It may be asking something on screen."])
                     return
                 }
                 Thread.sleep(forTimeInterval: 3)
@@ -337,7 +337,7 @@ final class Keeper {
             bringClaudeForward()
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "keeperRestartedClaudeAt")
             guard poll(seconds: 120, every: 1, { claudeApp() != nil }) else {
-                self.relay.send(["t": "result", "ok": false, "text": "Claude didn't open again on \(computer)."])
+                self.relay.send(["t": "result", "ok": false, "text": "The desktop app didn't open again on \(computer)."])
                 return
             }
             let version = claudeVersion()
@@ -345,7 +345,7 @@ final class Keeper {
             let live = Set(liveSessions().map(\.id))
             let ids = Array(self.store.watched.filter { live.contains($0) }.prefix(maxBatch))
             self.relay.send(["t": "result", "ok": true,
-                             "text": (installed ? "Claude \(version ?? "") is installed." : "Claude is open again.")
+                             "text": (installed ? "Desktop app \(version ?? "") is installed." : "The desktop app is open again.")
                                 + (ids.isEmpty ? "" : " Reconnecting \(ids.count == 1 ? "your session" : "your \(ids.count) sessions")…")])
             // Reconnects right after this restart finishes (the wake queue runs one job at a time).
             self.queue.async { self.enqueueWake(ids.filter { !self.waking.contains($0) }) }
@@ -449,8 +449,8 @@ final class Keeper {
                         quitAlerted = true
                         self.queue.async { self.sendState() }
                         let n = self.store.watched.count
-                        self.relay.push(["t": "alert", "title": "Claude quit on \(computer)", "offline": n,
-                                         "body": "Remote Control is off for \(n == 1 ? "your session" : "all \(n) of your sessions"). Tap to reconnect; Remote Keeper opens Claude."])
+                        self.relay.push(["t": "alert", "title": "Desktop app quit on \(computer)", "offline": n,
+                                         "body": "Remote Control is off for \(n == 1 ? "your session" : "all \(n) of your sessions"). Tap to reconnect; Remote Keeper opens the app."])
                     }
                     lastOffline = Set(self.store.watched)
                     return
@@ -469,8 +469,8 @@ final class Keeper {
                         self.queue.async { self.sendState() }
                         if self.phoneLinked {
                             self.relay.push(["t": "alert", "kind": "claudeUpdate", "version": update,
-                                             "title": "Claude \(update) is ready on \(computer)",
-                                             "body": "Install it now and Remote Keeper brings your sessions right back. Otherwise Claude restarts by itself later and they go offline."])
+                                             "title": "Desktop app \(update) is ready on \(computer)",
+                                             "body": "Install it now and Remote Keeper brings your sessions right back. Otherwise the app restarts by itself later and they go offline."])
                         }
                     }
                 }
@@ -508,7 +508,7 @@ final class Keeper {
                     self.queue.async { self.sendState() }
                     if !offline.isEmpty {
                         let count = offline.count == 1 ? "1 of your sessions" : "\(offline.count) of your sessions"
-                        self.relay.push(["t": "alert", "title": "Claude restarted on \(computer)", "offline": offline.count,
+                        self.relay.push(["t": "alert", "title": "Desktop app restarted on \(computer)", "offline": offline.count,
                                          "body": "Remote Control is off for \(count). Tap to reconnect."])
                     }
                     return
